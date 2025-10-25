@@ -12,8 +12,8 @@ import (
 	"time"
 
 	"github.com/mohammadimrans0/edugo/internal/config"
-	// "github.com/mohammadimrans0/edugo/internal/http/handlers/student"
-	// "github.com/mohammadimrans0/edugo/internal/storage/sqlite"
+	"github.com/mohammadimrans0/edugo/internal/storage/sqlite"
+	"github.com/mohammadimrans0/edugo/internal/http/handlers/student"
 )
 
 func main() {
@@ -21,12 +21,13 @@ func main() {
 	cfg := config.MustLoad()
 
 	// database setup
-	// storage, err := sqlite.New(cfg)
-	// if err != nil {
-	// 	log.Fatal(err)
-	// }
+	storage, err := sqlite.New(cfg)
+	
+	if err != nil {
+		log.Fatal(err)
+	}
 
-	// slog.Info("storage initialized", slog.String("env", cfg.Env), slog.String("version", "1.0.0"))
+	slog.Info("storage initialized", slog.String("env", cfg.Dev), slog.String("version", "1.0.0"))
 
 	// setup router
 	router := http.NewServeMux()
@@ -35,7 +36,7 @@ func main() {
 		fmt.Fprintln(w, "🚀 Server is running successfully!")
 	})
 
-	// router.HandleFunc("POST /api/students", student.New(storage))
+	router.HandleFunc("POST /api/students", student.New(storage))
 	// router.HandleFunc("GET /api/students/{id}", student.GetById(storage))
 	// router.HandleFunc("GET /api/students", student.GetList(storage))
 
