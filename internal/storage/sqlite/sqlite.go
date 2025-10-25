@@ -3,6 +3,7 @@ package sqlite
 import (
 	"database/sql"
 	"github.com/mohammadimrans0/edugo/internal/config"
+	"github.com/mohammadimrans0/edugo/internal/types"
 	_ "github.com/mattn/go-sqlite3"
 )
 
@@ -43,4 +44,37 @@ func (s *Sqlite) CreateStudent(name string, email string, age int) (int64, error
 	}
 
 	return lastId, nil
+}
+
+func (s *Sqlite) GetStudentById(id int64) (types.Student, error) {
+	var student types.Student
+
+	row := s.Db.QueryRow("SELECT id, name, email, age FROM students WHERE id = ?", id)
+	err := row.Scan(&student.Id, &student.Name, &student.Email, &student.Age)
+	if err != nil {
+		return types.Student{}, err
+	}
+
+	return student, nil
+}
+
+func (s *Sqlite) GetStudents() ([]types.Student, error) {
+	rows, err := s.Db.Query("SELECT id, name, email, age FROM students")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var students []types.Student
+
+	for rows.Next() {
+		var student types.Student
+		err := rows.Scan(&student.Id, &student.Name, &student.Email, &student.Age)
+		if err != nil {
+			return nil, err
+		}
+		students = append(students, student)
+	}
+
+	return students, nil
 }
